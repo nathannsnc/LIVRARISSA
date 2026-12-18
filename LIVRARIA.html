@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7D411F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Brechó literário • Catálogo Editorial</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF7F0',
+              200: '#F2E9DC',
+              300: '#E5D5C0',
+            },
+            editorial: {
+              dark: '#7D411F',
+              coffee: '#3D2B1F',
+              medium: '#4A3525',
+              light: '#8E735E',
+              accent: '#A0522D',
+              line: '#B89F8A',
+              gold: '#EAB308',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            merriweather: ['"Merriweather"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f0f0fa;
+      color: #4A3525;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .book-cover-shadow {
+      box-shadow: 0 12px 24px -8px rgba(61, 43, 31, 0.25), 0 4px 8px -2px rgba(61, 43, 31, 0.12);
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-editorial-dark selection:text-cream-100">
+
+  <!-- Barra Superior de Modo Edição -->
+  <div id="adminUnlockedBanner" class="hidden bg-editorial-coffee text-cream-100 px-4 py-2.5 text-xs sm:text-sm shadow-md sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-lock-open text-editorial-gold"></i>
+        <span class="font-medium">Área da Vendedora Desbloqueada</span>
+        <span id="cloudStatusBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-700/80 text-white text-[10px] font-bold">
+          <i class="fa-solid fa-cloud"></i> Nuvem ativa
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="downloadStandaloneHTML()" class="px-3 py-1.5 rounded-lg bg-editorial-gold text-editorial-coffee font-bold text-xs hover:brightness-105 transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>Baixar HTML</span>
+        </button>
+        <button type="button" onclick="lockAdminMode()" class="px-3 py-1.5 rounded-lg bg-cream-100/15 hover:bg-cream-100/25 text-cream-100 font-semibold text-xs transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-lock"></i>
+          <span>Trancar Edição</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Editorial -->
+  <header class="pt-7 pb-6 px-4 sm:px-6 max-w-4xl mx-auto w-full text-center">
+    <div class="flex justify-end mb-2">
+      <button
+        type="button"
+        id="headerAdminTriggerBtn"
+        onclick="handleAdminAccessClick()"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-200/85 hover:bg-cream-300/85 border border-cream-300 text-editorial-coffee text-xs font-medium transition cursor-pointer">
+        <i id="headerLockIcon" class="fa-solid fa-lock text-editorial-dark"></i>
+        <span id="headerAdminTriggerText">Área da Vendedora</span>
+      </button>
+    </div>
+
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cream-200/80 border border-cream-300 text-editorial-dark text-xs font-medium mb-3">
+      <i class="fa-solid fa-book-open text-editorial-accent"></i>
+      <span>Acervo Literário &amp; Usados</span>
+    </div>
+
+    <h1 id="storeTitleDisplay" class="font-serif italic font-bold text-4xl sm:text-5xl md:text-6xl text-editorial-dark tracking-tight leading-tight">
+      Brechó literário
+    </h1>
+
+    <p id="storeBioDisplay" class="mt-3 font-merriweather text-xs sm:text-sm text-editorial-medium max-w-xl mx-auto leading-relaxed">
+      Seleção especial de obras literárias bem cuidadas para leitura e estudos. Escolha seus favoritos e fale comigo pelo WhatsApp!
+    </p>
+
+    <!-- Abas do Painel (Visíveis SOMENTE quando desbloqueado) -->
+    <nav id="mainTabsNav" class="hidden mt-6 inline-flex flex-wrap justify-center gap-1.5 sm:gap-2 p-1.5 bg-cream-200/90 border border-cream-300 rounded-2xl shadow-sm">
+      <button
+        type="button"
+        id="tab-vitrine"
+        onclick="switchTab('vitrine')"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-editorial-dark text-cream-100 shadow-sm cursor-pointer">
+        <i class="fa-solid fa-store"></i>
+        <span>Vitrine Pública</span>
+      </button>
+      <button
+        type="button"
+        id="tab-admin"
+        onclick="switchTab('admin')"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-editorial-coffee hover:bg-cream-300/60 cursor-pointer">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Gerenciar Livros</span>
+        <span id="adminBookCountBadge" class="px-2 py-0.5 text-[11px] rounded-full bg-cream-100 text-editorial-dark font-bold">29</span>
+      </button>
+      <button
+        type="button"
+        id="tab-share"
+        onclick="switchTab('share')"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-editorial-coffee hover:bg-cream-300/60 cursor-pointer">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>Salvar, App &amp; Compartilhar</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-grow px-4 sm:px-6 pb-16 max-w-4xl mx-auto w-full">
+
+    <!-- ABA 1: VITRINE PÚBLICA -->
+    <section id="view-vitrine" class="animate-fade-up">
+      <div class="bg-cream-50 border border-cream-300 rounded-2xl p-3.5 sm:p-4 mb-8 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-editorial-light text-xs"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderVitrine()"
+            placeholder="Buscar por título ou autor..."
+            class="w-full pl-9 pr-4 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-xs sm:text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="categoryFilter"
+            onchange="renderVitrine()"
+            class="px-3 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-xs sm:text-sm text-editorial-coffee font-medium focus:outline-none focus:ring-2 focus:ring-editorial-dark/30 cursor-pointer">
+            <option value="all">Todas as categorias</option>
+            <option value="Vestibular / Clássicos">Vestibular / Clássicos</option>
+            <option value="Romance">Romance</option>
+            <option value="Ficção / Fantasia">Ficção / Fantasia</option>
+            <option value="Suspense / Mistério">Suspense / Mistério</option>
+            <option value="Não-Ficção">Não-Ficção</option>
+            <option value="Biografia">Biografia</option>
+            <option value="HQ / Mangá">HQ / Mangá</option>
+            <option value="Infantojuvenil">Infantojuvenil</option>
+            <option value="Outros">Outros</option>
+          </select>
+
+          <select
+            id="conditionFilter"
+            onchange="renderVitrine()"
+            class="px-3 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-xs sm:text-sm text-editorial-coffee font-medium focus:outline-none focus:ring-2 focus:ring-editorial-dark/30 cursor-pointer">
+            <option value="all">Todos os estados</option>
+            <option value="Novo / Lacrado">Novo / Lacrado</option>
+            <option value="Excelente">Excelente</option>
+            <option value="Bom">Bom</option>
+            <option value="Usado">Usado</option>
+          </select>
+
+          <select
+            id="statusFilter"
+            onchange="renderVitrine()"
+            class="px-3 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-xs sm:text-sm text-editorial-coffee font-medium focus:outline-none focus:ring-2 focus:ring-editorial-dark/30 cursor-pointer">
+            <option value="all">Todos os status</option>
+            <option value="available">Disponíveis</option>
+            <option value="sold">Vendidos</option>
+          </select>
+
+          <div class="inline-flex p-1 bg-cream-200 rounded-xl border border-cream-300">
+            <button
+              type="button"
+              id="btnLayoutList"
+              onclick="setLayoutMode('list')"
+              title="Visualização em Lista Editorial"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-editorial-dark text-cream-100 transition cursor-pointer">
+              <i class="fa-solid fa-list mr-1"></i> Lista
+            </button>
+            <button
+              type="button"
+              id="btnLayoutGrid"
+              onclick="setLayoutMode('grid')"
+              title="Visualização em Grade"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-editorial-coffee hover:bg-cream-300/60 transition cursor-pointer">
+              <i class="fa-solid fa-grip mr-1"></i> Grade
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vitrineBooksContainer" class="space-y-10"></div>
+
+      <div id="emptyVitrineState" class="hidden text-center py-14 bg-cream-50 border border-cream-300 rounded-3xl">
+        <i class="fa-solid fa-book text-3xl text-editorial-line mb-3"></i>
+        <p class="font-serif text-xl text-editorial-dark font-bold">Nenhum livro encontrado</p>
+        <p class="text-xs sm:text-sm text-editorial-medium mt-1">Tente limpar a busca ou mudar os filtros.</p>
+        <button type="button" onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-editorial-coffee text-xs font-semibold transition cursor-pointer">
+          Limpar Filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- ABA 2: GERENCIAR LIVROS (RESTRITA) -->
+    <section id="view-admin" class="hidden animate-fade-up space-y-8">
+      <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 id="formHeading" class="font-serif text-2xl font-bold text-editorial-dark">Adicionar Novo Livro</h2>
+            <p class="text-xs text-editorial-medium mt-0.5">Preencha os detalhes para exibir na vitrine.</p>
+          </div>
+          <button type="button" id="cancelEditBtn" onclick="resetBookForm()" class="hidden px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-editorial-coffee text-xs font-semibold cursor-pointer">
+            Cancelar Edição
+          </button>
+        </div>
+
+        <form id="bookForm" onsubmit="handleSaveBook(event)" class="space-y-4">
+          <input type="hidden" id="editBookId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Título do Livro *</label>
+              <input type="text" id="bookTitle" required placeholder="Ex: Torto Arado" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Autor(a) *</label>
+              <input type="text" id="bookAuthor" required placeholder="Ex: Itamar Vieira Junior" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Editora (opcional)</label>
+              <input type="text" id="bookPublisher" placeholder="Ex: Todavia, Companhia..." class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Preço (R$) *</label>
+              <input type="number" id="bookPrice" step="0.01" min="0" required placeholder="Ex: 25.00" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Status *</label>
+              <select id="bookStatus" required class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30">
+                <option value="available">Disponível</option>
+                <option value="sold">Vendido</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Avaliação</label>
+              <input type="hidden" id="bookRating" value="5" />
+              <div class="flex items-center gap-2 py-2 px-3 bg-cream-100 border border-cream-300 rounded-xl">
+                <div id="starRatingSelector" class="flex items-center gap-1">
+                  <button type="button" onclick="setFormRating(1)" class="star-select text-xl text-editorial-gold cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                  <button type="button" onclick="setFormRating(2)" class="star-select text-xl text-editorial-gold cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                  <button type="button" onclick="setFormRating(3)" class="star-select text-xl text-editorial-gold cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                  <button type="button" onclick="setFormRating(4)" class="star-select text-xl text-editorial-gold cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                  <button type="button" onclick="setFormRating(5)" class="star-select text-xl text-editorial-gold cursor-pointer"><i class="fa-solid fa-star"></i></button>
+                </div>
+                <span id="ratingLabel" class="text-[11px] font-medium text-editorial-light ml-auto">5 estrelas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Categoria *</label>
+              <select id="bookCategory" required class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30">
+                <option value="Vestibular / Clássicos">Vestibular / Clássicos</option>
+                <option value="Romance">Romance</option>
+                <option value="Ficção / Fantasia">Ficção / Fantasia</option>
+                <option value="Suspense / Mistério">Suspense / Mistério</option>
+                <option value="Não-Ficção">Não-Ficção</option>
+                <option value="Biografia">Biografia</option>
+                <option value="HQ / Mangá">HQ / Mangá</option>
+                <option value="Infantojuvenil">Infantojuvenil</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Estado de conservação *</label>
+              <select id="bookCondition" required class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30">
+                <option value="Novo / Lacrado">Novo / Lacrado</option>
+                <option value="Excelente" selected>Excelente</option>
+                <option value="Bom">Bom</option>
+                <option value="Usado">Usado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Detalhes do estado (opcional)</label>
+              <input type="text" id="bookConditionNotes" placeholder="Ex: Anotações a lápis..." class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Sinopse / Descrição *</label>
+            <textarea id="bookDescription" rows="3" required placeholder="Descreva a obra e o estado de conservação..." class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30"></textarea>
+          </div>
+
+          <div class="bg-cream-100 border border-cream-300 rounded-2xl p-4">
+            <label class="block text-xs font-bold text-editorial-coffee mb-2">Capa do Livro (Opcional — se vazio, gera capa ilustrada automaticamente)</label>
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div class="w-20 h-28 rounded-xl bg-cream-200 border border-cream-300 overflow-hidden shrink-0 flex items-center justify-center">
+                <img id="coverPreviewImg" src="" alt="Prévia da capa" class="hidden w-full h-full object-cover" />
+                <div id="coverPreviewPlaceholder" class="text-center text-editorial-light text-[10px] px-1">
+                  <i class="fa-regular fa-image text-xl block mb-1"></i>
+                  Capa SVG
+                </div>
+              </div>
+
+              <div class="flex-1 w-full space-y-2.5">
+                <input
+                  type="url"
+                  id="bookCoverUrl"
+                  oninput="updateCoverPreviewFromUrl()"
+                  placeholder="Cole o link (URL) de uma imagem da capa..."
+                  class="w-full px-3 py-2 bg-white border border-cream-300 rounded-xl text-xs text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/30"
+                />
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-editorial-coffee text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Enviar foto do celular/PC</span>
+                    <input type="file" id="coverFileInput" accept="image/*" onchange="handleCoverFileUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="clearCoverImage()" class="px-3 py-2 rounded-xl text-xs font-medium text-editorial-light hover:text-red-700 cursor-pointer">
+                    Remover capa
+                  </button>
+                </div>
+                <p class="text-[11px] text-editorial-light">As fotos enviadas são redimensionadas e comprimidas automaticamente.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button
+              type="submit"
+              id="saveBookBtn"
+              class="px-6 py-3 bg-editorial-dark hover:bg-editorial-accent text-cream-100 rounded-xl text-sm font-semibold transition shadow-sm flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-check"></i>
+              <span>Salvar Livro no Catálogo</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-cream-300">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-editorial-dark">Livros Cadastrados</h3>
+            <span id="adminSummaryText" class="text-xs font-semibold text-editorial-medium">29 livro(s) • 29 disponível(is)</span>
+          </div>
+          <button type="button" onclick="resetBookForm(); document.getElementById('bookTitle').focus(); window.scrollTo({ top: 0, behavior: 'smooth' });" class="px-3.5 py-2 rounded-xl bg-editorial-dark hover:bg-editorial-accent text-cream-100 text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>Adicionar Novo Livro</span>
+          </button>
+        </div>
+        <div id="adminBooksList" class="divide-y divide-cream-300"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: SALVAR, APP & COMPARTILHAR (RESTRITA) -->
+    <section id="view-share" class="hidden animate-fade-up space-y-6">
+      <div class="bg-cream-50 border-2 border-editorial-dark/30 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex items-start gap-3.5 mb-4">
+          <div class="w-11 h-11 rounded-2xl bg-editorial-dark text-cream-100 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-file-code"></i>
+          </div>
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full bg-editorial-gold/25 text-editorial-coffee text-[10px] font-bold uppercase tracking-wider mb-1">Sincronizado</span>
+            <h2 class="font-serif text-2xl font-bold text-editorial-dark">Baixar Site Completo (.html)</h2>
+            <p class="text-xs sm:text-sm text-editorial-medium mt-1 leading-relaxed">
+              Baixa o arquivo <strong>brecho-literario.html</strong> já conectado ao seu banco Firebase (<strong>livraria-5b3ba</strong>) e com todos os dados atuais embutidos. Publique grátis no <strong>Netlify Drop</strong> ou <strong>GitHub Pages</strong>.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="downloadStandaloneHTML()"
+          class="px-6 py-3 bg-editorial-dark hover:bg-editorial-accent text-cream-100 rounded-xl text-sm font-semibold transition shadow-md flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-download"></i>
+          <span>Baixar Site Completo (.html)</span>
+        </button>
+      </div>
+
+      <!-- Recuperação de Dados Antigos -->
+      <div class="bg-amber-50 border border-amber-300 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex items-start gap-3.5 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-editorial-dark">Recuperar Edições &amp; Fotos Antigas</h3>
+            <p class="text-xs sm:text-sm text-editorial-medium mt-0.5">
+              Procura seus livros, fotos e configurações no banco antigo do Firebase (<code>brecho/catalogo</code>) e no cache antigo deste navegador (<code>v5</code> / <code>v6</code>).
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="recoverLegacyData()"
+          class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Procurar e Restaurar Agora</span>
+        </button>
+      </div>
+
+      <!-- Histórico de Salvamentos com Data e Hora -->
+      <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-editorial-dark text-cream-100 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-bold text-editorial-dark">Histórico de Versões (Data e Hora)</h3>
+              <p class="text-xs sm:text-sm text-editorial-medium mt-0.5">
+                Escolha uma data/hora salva para restaurar todos os livros, sinopses e configurações daquele momento — ou apague os salvamentos antigos.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="createManualBackup()"
+              class="px-4 py-2 bg-editorial-dark hover:bg-editorial-accent text-cream-100 rounded-xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Salvar Ponto Agora</span>
+            </button>
+            <button
+              type="button"
+              onclick="confirmClearAllBackups()"
+              class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>Limpar Todos</span>
+            </button>
+          </div>
+        </div>
+        <div id="backupHistoryList" class="divide-y divide-cream-300 text-xs sm:text-sm">
+          <p class="py-4 text-center text-editorial-light">Carregando histórico de salvamentos...</p>
+        </div>
+      </div>
+
+      <div class="bg-cream-50 border border-cream-300 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <h3 class="font-serif text-xl font-bold text-editorial-dark mb-4">Configurações da Loja &amp; Senha</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Título da Loja</label>
+            <input type="text" id="configStoreTitle" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-editorial-coffee mb-1.5">WhatsApp (somente números, com DDI+DDD)</label>
+            <input type="tel" id="configWhatsapp" placeholder="Ex: 5511999999999" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee" />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Subtítulo / Mensagem de Boas-Vindas</label>
+          <textarea id="configStoreBio" rows="2" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee"></textarea>
+        </div>
+        <div class="mb-5 pt-4 border-t border-cream-300">
+          <label class="block text-xs font-bold text-editorial-coffee mb-1.5">Alterar Senha / PIN da Área da Vendedora</label>
+          <input type="password" id="configNewAdminPin" placeholder="Nova senha (deixe em branco para manter a atual)" class="w-full sm:max-w-md px-3.5 py-2.5 bg-cream-100 border border-cream-300 rounded-xl text-sm text-editorial-coffee" />
+        </div>
+        <button
+          type="button"
+          onclick="saveStoreSettings()"
+          class="px-5 py-2.5 bg-editorial-dark hover:bg-editorial-accent text-cream-100 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Salvar Configurações</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-cream-300 py-6 px-4 text-center text-xs text-editorial-light bg-cream-100">
+    <p id="footerStoreName" class="font-serif italic text-sm text-editorial-dark mb-1">Brechó literário</p>
+    <p class="mb-2.5">Catálogo editorial pessoal • Compra direta pelo WhatsApp.</p>
+    <button
+      type="button"
+      onclick="handleAdminAccessClick()"
+      class="inline-flex items-center gap-1.5 text-[11px] text-editorial-light hover:text-editorial-dark underline transition cursor-pointer">
+      <i class="fa-solid fa-lock"></i>
+      <span id="footerAdminLinkText">Área da Vendedora</span>
+    </button>
+  </footer>
+
+  <!-- Modal de Autenticação -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-100 border border-cream-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-editorial-dark text-cream-100 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 id="authModalTitle" class="font-serif text-xl font-bold text-editorial-dark">Área da Vendedora</h3>
+            <p id="authModalSubtitle" class="text-xs text-editorial-medium">Digite sua senha para editar</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminAuthModal()" class="text-editorial-light hover:text-editorial-dark p-1 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="adminLoginForm" onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <input type="password" id="adminLoginPinInput" required placeholder="••••" class="w-full px-4 py-3 bg-white border border-cream-300 rounded-xl text-center text-lg tracking-widest font-bold text-editorial-coffee focus:outline-none focus:ring-2 focus:ring-editorial-dark/40" />
+          <p id="adminLoginError" class="hidden text-xs text-red-700 font-medium mt-1.5 text-center">Senha incorreta. Tente novamente.</p>
+        </div>
+        <button type="submit" class="w-full py-3 bg-editorial-dark text-cream-100 rounded-xl text-sm font-semibold hover:bg-editorial-accent transition cursor-pointer">
+          Desbloquear Edição
+        </button>
+      </form>
+
+      <form id="adminSetupForm" onsubmit="submitAdminSetup(event)" class="hidden space-y-3">
+        <p class="text-xs text-editorial-medium bg-cream-200/80 p-3 rounded-xl leading-relaxed">
+          Primeiro acesso! Crie uma senha ou PIN (mínimo 4 dígitos) para proteger a edição do seu catálogo.
+        </p>
+        <input type="password" id="adminSetupPin1" required minlength="4" placeholder="Crie sua senha / PIN" class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-editorial-coffee" />
+        <input type="password" id="adminSetupPin2" required minlength="4" placeholder="Confirme a senha / PIN" class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-editorial-coffee" />
+        <p id="adminSetupError" class="hidden text-xs text-red-700 font-medium">As senhas não coincidem.</p>
+        <button type="submit" class="w-full py-3 bg-editorial-dark text-cream-100 rounded-xl text-sm font-semibold hover:bg-editorial-accent transition cursor-pointer">
+          Salvar Senha e Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cream-100 border border-cream-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center animate-fade-up">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-700 mx-auto mb-3 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <h3 id="confirmDialogTitle" class="font-serif text-xl font-bold text-editorial-dark mb-1">Confirmar</h3>
+      <p id="confirmDialogText" class="text-xs sm:text-sm text-editorial-medium mb-5">Deseja realmente excluir este livro?</p>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeConfirmDialog()" class="flex-1 py-2.5 bg-cream-200 hover:bg-cream-300 text-editorial-coffee rounded-xl text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="button" id="confirmDialogActionBtn" class="flex-1 py-2.5 bg-red-700 hover:bg-red-800 text-white rounded-xl text-xs font-semibold cursor-pointer">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-editorial-coffee text-cream-100 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium max-w-xs sm:max-w-md">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-editorial-gold"></i>
+    <span id="toastMessage">Pronto!</span>
+  </div>
+
+  <!-- Dados embutidos para exportação HTML -->
+  <script id="embeddedCatalogData" type="application/json">null</script>
+
+  <!-- SCRIPT PRINCIPAL -->
+  <script>
+    const DEFAULT_BOOKS = [
+      { id: 'book-1', title: 'No seu pescoço', author: 'Chimamanda Ngozi Adichie', price: 35.00, category: 'Vestibular / Clássicos', condition: 'Bom', conditionNotes: 'Sem grifos, leves marcas de manuseio na capa.', description: 'Nos doze contos que compõem o volume, encontramos a sensibilidade da autora voltada para a temática da imigração, da desigualdade racial, dos conflitos religiosos e das relações familiares.', rating: 5, status: 'available', coverStyle: 'pescoco', coverImage: '' },
+      { id: 'book-2', title: "Olhos d'Água", author: 'Conceição Evaristo', price: 18.00, category: 'Vestibular / Clássicos', condition: 'Usado', conditionNotes: 'Alguns trechos grifados a lápis.', description: 'É uma coletânea de 15 contos curtos que retrata, com lirismo e crueza, a vida, a memória e a resistência da população afro-brasileira especialmente mulheres diante da pobreza e violência urbana.', rating: 5, status: 'available', coverStyle: 'olhos', coverImage: '' },
+      { id: 'book-3', title: 'Canção para Ninar Menino Grande', author: 'Conceição Evaristo', price: 24.00, category: 'Vestibular / Clássicos', condition: 'Excelente', conditionNotes: 'Semi-novo, apenas lido uma vez.', description: 'O maquinista negro Fio Jasmim viaja de trem deixando rastros de sedução, afeto e abandono por onde passa. Casado com Pérola Maria, ele se envolve com diversas mulheres ao longo dos anos.', rating: 5, status: 'available', coverStyle: 'cancao', coverImage: '' },
+      { id: 'book-4', title: 'Torto Arado', author: 'Itamar Vieira Junior', price: 32.00, category: 'Vestibular / Clássicos', condition: 'Excelente', conditionNotes: 'Páginas intactas, sem anotações.', description: 'Nas profundezas do sertão baiano, na Fazenda Água Negra, as irmãs Bibiana e Belonísia encontram uma velha e misteriosa faca guardada na mala da avó.', rating: 5, status: 'available', coverStyle: 'torto', coverImage: '' },
+      { id: 'book-5', title: 'Quinze Dias', author: 'Vitor Martins (Editora Alt)', price: 25.00, category: 'Romance', condition: 'Bom', conditionNotes: '', description: 'Felipe só queria passar as férias de julho tranquilo, mas precisa hospedar Caio, seu vizinho e antiga paixão, por quinze dias.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-6', title: 'Corrupto', author: 'Julio Emílio Braz', price: 18.00, category: 'Infantojuvenil', condition: 'Bom', conditionNotes: '', description: 'Uma história direta e reflexiva sobre ética, escolhas e consequências no cotidiano.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-7', title: 'O presente de Manzandaba', author: 'Autor(a) a informar', price: 18.00, category: 'Infantojuvenil', condition: 'Bom', conditionNotes: '', description: 'Obra literária de ficção e fantasia disponível no brechó. Edite a sinopse e o valor quando desejar.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-8', title: 'Atlas do Corpo Humano', author: 'Vários Autores', price: 28.00, category: 'Não-Ficção', condition: 'Bom', conditionNotes: '', description: 'Guia ilustrado completo para estudos e consulta sobre a anatomia e o funcionamento do corpo humano.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-9', title: 'Malala, a Menina que Queria Ir para a Escola', author: 'Adriana Carranca', price: 22.00, category: 'Biografia', condition: 'Bom', conditionNotes: '', description: 'A emocionante história real de Malala Yousafzai e sua luta corajosa pelo direito à educação.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-10', title: 'O Cortiço', author: 'Aluísio Azevedo', price: 20.00, category: 'Vestibular / Clássicos', condition: 'Bom', conditionNotes: '', description: 'Clássico do Naturalismo brasileiro que retrata a vida coletiva e as tensões sociais no Rio de Janeiro do século XIX.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-11', title: 'Quincas Borba', author: 'Machado de Assis', price: 20.00, category: 'Vestibular / Clássicos', condition: 'Bom', conditionNotes: '', description: 'A história de Rubião, que herda a fortuna e o cachorro do filósofo Quincas Borba, e sua jornada pelo Rio de Janeiro.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-12', title: 'Sherlock Holmes: O Signo dos Quatro', author: 'Arthur Conan Doyle (Editora Lafonte)', price: 20.00, category: 'Suspense / Mistério', condition: 'Bom', conditionNotes: '', description: 'Um mistério envolvendo um tesouro desaparecido, pérolas enviadas anonimamente e uma conspiração mortal.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-13', title: 'Sherlock Holmes: O Cão dos Baskervilles', author: 'Arthur Conan Doyle (Editora Lafonte)', price: 20.00, category: 'Suspense / Mistério', condition: 'Bom', conditionNotes: '', description: 'Um dos casos mais célebres de Sherlock Holmes, investigando uma antiga maldição nos pântanos de Dartmoor.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-14', title: 'Os sete maridos de Evelyn Hugo', author: 'Taylor Jenkins Reid', price: 35.00, category: 'Romance', condition: 'Excelente', conditionNotes: '', description: 'A lendária estrela de Hollywood Evelyn Hugo decide finalmente contar toda a verdade sobre sua vida glamourosa e escandalosa.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-15', title: 'Piscina já!', author: 'Luiz Antonio Aguiar', price: 15.00, category: 'Infantojuvenil', condition: 'Bom', conditionNotes: '', description: 'Uma narrativa leve e bem-humorada voltada ao público infantojuvenil.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-16', title: 'Tartarugas até lá embaixo', author: 'John Green', price: 28.00, category: 'Romance', condition: 'Bom', conditionNotes: '', description: 'Aza tenta resolver o mistério do desaparecimento de um bilionário enquanto lida com seus próprios medos e ansiedades.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-17', title: 'Solitária', author: 'Eliana Alves Cruz', price: 30.00, category: 'Vestibular / Clássicos', condition: 'Excelente', conditionNotes: '', description: 'Romance premiado que acompanha a vida de Mabel e sua mãe Eunice, empregada doméstica em um condomínio de luxo.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-18', title: 'Fahrenheit 451', author: 'Ray Bradbury', price: 30.00, category: 'Ficção / Fantasia', condition: 'Bom', conditionNotes: '', description: 'Clássico da distopia em que bombeiros têm a missão de queimar livros e impedir o pensamento crítico.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-19', title: 'Os Sertões', author: 'Euclides da Cunha', price: 25.00, category: 'Vestibular / Clássicos', condition: 'Bom', conditionNotes: '', description: 'Obra monumental da literatura brasileira que relata a Guerra de Canudos, o sertão e o sertanejo.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-20', title: 'Conectadas', author: 'Clara Alves', price: 25.00, category: 'Romance', condition: 'Bom', conditionNotes: '', description: 'Raíssa e Ayla se conhecem em um jogo online e se apaixonam, mas Raíssa joga com um avatar masculino.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-21', title: 'Wake', author: 'Lisa McMann', price: 20.00, category: 'Ficção / Fantasia', condition: 'Bom', conditionNotes: '', description: 'Janie tem a habilidade extraordinária de ser sugada para dentro dos sonhos das outras pessoas.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-22', title: 'Fade', author: 'Lisa McMann', price: 20.00, category: 'Ficção / Fantasia', condition: 'Bom', conditionNotes: '', description: 'Continuação da trilogia de Janie, que agora enfrenta segredos sombrios e perigos ao entrar nos sonhos alheios.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-23', title: 'Gone', author: 'Lisa McMann', price: 20.00, category: 'Ficção / Fantasia', condition: 'Bom', conditionNotes: '', description: 'O desfecho da trilogia Wake, trazendo grandes revelações sobre o dom e o futuro de Janie.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-24', title: 'Dionísio esfacelado (Quilombo dos Palmares)', author: 'Domício Proença Filho (Editora Autêntica)', price: 24.00, category: 'Vestibular / Clássicos', condition: 'Bom', conditionNotes: '', description: 'Obra poética e dramática que revisita a história e a resistência do Quilombo dos Palmares.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-25', title: 'A vida dos arco-íris', author: 'Larissa Montag', price: 22.00, category: 'Romance', condition: 'Bom', conditionNotes: '', description: 'História envolvente e sensível sobre afetos, descobertas e recomeços.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-26', title: 'Maus', author: 'Art Spiegelman', price: 45.00, category: 'HQ / Mangá', condition: 'Excelente', conditionNotes: '', description: 'Vencedor do Prêmio Pulitzer, o quadrinho relata a história real de sobrevivência do pai do autor ao Holocausto.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-27', title: 'Manifesto Comunista', author: 'Karl Marx e Friedrich Engels', price: 18.00, category: 'Não-Ficção', condition: 'Bom', conditionNotes: '', description: 'Um dos textos políticos mais influentes da história moderna, escrito em 1848.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-28', title: 'Os filhos do medo', author: 'Autor(a) a informar', price: 20.00, category: 'Suspense / Mistério', condition: 'Bom', conditionNotes: '', description: 'Livro disponível no Brechó literário. Edite autor, preço e sinopse na Área da Vendedora quando desejar.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' },
+      { id: 'book-29', title: 'Vermelho, branco e sangue azul', author: 'Casey McQuiston', price: 35.00, category: 'Romance', condition: 'Excelente', conditionNotes: '', description: 'Quando a rivalidade entre o filho da presidenta dos EUA e o príncipe da Inglaterra vira amizade — e algo mais.', rating: 5, status: 'available', coverStyle: 'auto', coverImage: '' }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      storeTitle: 'Brechó literário',
+      storeBio: 'Seleção especial de obras literárias bem cuidadas para leitura e estudos. Escolha seus favoritos e fale comigo pelo WhatsApp!',
+      whatsapp: '',
+      adminPinHash: ''
+    };
+
+    const DATA_VERSION = 'v7';
+    const STORAGE_KEY_BOOKS = 'lv_editorial_books_' + DATA_VERSION;
+    const STORAGE_KEY_SETTINGS = 'lv_editorial_settings_' + DATA_VERSION;
+
+    let books = [...DEFAULT_BOOKS];
+    let settings = { ...DEFAULT_SETTINGS };
+    let layoutMode = 'list';
+    let isAdminUnlocked = false;
+    let uploadedCoverDataUrl = '';
+    let pendingConfirmCallback = null;
+
+    window.DEFAULT_SETTINGS = DEFAULT_SETTINGS;
+    window.books = books;
+    window.settings = settings;
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function formatBRL(val) {
+      return 'R$ ' + (Number(val) || 0).toFixed(2).replace('.', ',');
+    }
+
+    function hashPin(pin) {
+      const str = 'lv_salt_' + String(pin).trim();
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return 'p_' + Math.abs(h).toString(36);
+    }
+
+    function generateBookCoverSVG(book) {
+      const title = escapeHTML(book.title);
+      const author = escapeHTML(book.author);
+
+      if (book.coverStyle === 'pescoco') {
+        return `<svg viewBox="0 0 200 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="280" fill="#F5BA36"/>
+          <text x="16" y="34" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#2A1D12">Chimamanda</text>
+          <text x="16" y="48" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#2A1D12">Ngozi Adichie</text>
+          <text x="100" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="bold" fill="#1C140E">NO SEU PESCOÇO</text>
+          <path d="M125 145 C140 160 142 185 130 205 C145 215 155 245 158 280 L55 280 C62 240 72 215 80 198 C68 180 70 150 92 135 C104 128 118 135 125 145 Z" fill="#171717"/>
+          <path d="M88 138 Q65 155 72 200 M98 134 Q78 158 88 212 M110 134 Q100 162 112 218" stroke="#1E7B8C" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="96" cy="146" r="3" fill="#2BB1C4"/>
+          <circle cx="106" cy="148" r="3" fill="#2BB1C4"/>
+        </svg>`;
+      }
+      if (book.coverStyle === 'olhos') {
+        return `<svg viewBox="0 0 200 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="280" fill="#FFFFFF"/>
+          <text x="100" y="34" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#6E7B85">Conceição Evaristo</text>
+          <text x="100" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="bold" fill="#2B3942">OLHOS D'ÁGUA</text>
+          <path d="M35 145 Q100 95 165 145 Q100 192 35 145 Z" fill="#F4F6F8" stroke="#3B2B20" stroke-width="3"/>
+          <circle cx="100" cy="144" r="24" fill="#5D4332"/>
+          <circle cx="100" cy="144" r="11" fill="#161616"/>
+          <circle cx="93" cy="137" r="4" fill="#FFFFFF"/>
+          <path d="M100 175 Q116 215 100 232 Q84 215 100 175 Z" fill="#77B5D9" opacity="0.75"/>
+          <circle cx="88" cy="215" r="8" fill="#A3D1EA" opacity="0.6"/>
+        </svg>`;
+      }
+      if (book.coverStyle === 'cancao') {
+        return `<svg viewBox="0 0 200 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="280" fill="#8D6136"/>
+          <rect x="0" y="0" width="90" height="280" fill="#664021"/>
+          <rect x="145" y="130" width="42" height="150" fill="#C48F55" opacity="0.5"/>
+          <text x="115" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#FAF0DC">CANÇÃO</text>
+          <text x="115" y="58" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#FAF0DC">PARA NINAR</text>
+          <text x="115" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#FAF0DC">MENINO</text>
+          <text x="115" y="94" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#FAF0DC">GRANDE</text>
+          <circle cx="82" cy="148" r="14" fill="#3D2212"/>
+          <path d="M62 175 Q82 160 102 178 L108 235 L58 235 Z" fill="#6B1E1E"/>
+          <text x="100" y="254" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#FAF0DC">CONCEIÇÃO EVARISTO</text>
+        </svg>`;
+      }
+      if (book.coverStyle === 'torto') {
+        return `<svg viewBox="0 0 200 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="280" fill="#F2CFC2"/>
+          <text x="58" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#9E2A1C">TORTO</text>
+          <text x="58" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#9E2A1C">ARADO</text>
+          <text x="58" y="98" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" fill="#6E2318">ITAMAR VIEIRA JUNIOR</text>
+          <circle cx="152" cy="70" r="24" fill="#D15E63"/>
+          <text x="152" y="68" text-anchor="middle" font-family="sans-serif" font-size="7" font-weight="bold" fill="#FFFFFF">PRÊMIO</text>
+          <text x="152" y="78" text-anchor="middle" font-family="sans-serif" font-size="7" font-weight="bold" fill="#FFFFFF">JABUTI</text>
+          <circle cx="72" cy="175" r="14" fill="#1C1410"/>
+          <path d="M50 280 L58 192 Q72 184 86 192 L95 280 Z" fill="#E39D25"/>
+          <circle cx="128" cy="175" r="14" fill="#1C1410"/>
+          <path d="M105 280 L114 192 Q128 184 142 192 L150 280 Z" fill="#2A8094"/>
+        </svg>`;
+      }
+
+      return `<svg viewBox="0 0 200 280" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g-${escapeHTML(book.id)}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7D411F"/>
+            <stop offset="100%" stop-color="#3D2B1F"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="280" fill="url(#g-${escapeHTML(book.id)})"/>
+        <rect x="14" y="14" width="172" height="252" rx="8" fill="none" stroke="#E5D5C0" stroke-width="1.5" opacity="0.6"/>
+        <text x="100" y="115" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#FAF7F0">${title.slice(0, 22)}</text>
+        <line x1="65" y1="140" x2="135" y2="140" stroke="#EAB308" stroke-width="2"/>
+        <text x="100" y="168" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#E5D5C0">${author.slice(0, 26)}</text>
+      </svg>`;
+    }
+
+    function initApp() {
+      if (window.location.hash && window.location.hash.startsWith('#data=')) {
+        try {
+          const b64 = window.location.hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(b64)));
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && Array.isArray(parsed.books)) {
+            books = parsed.books;
+            settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+            window.books = books;
+            window.settings = settings;
+            applyAdminLockUI();
+            renderAll();
+            return;
+          }
+        } catch (e) {
+          console.warn('Falha ao ler hash:', e);
+        }
+      }
+
+      let embedded = null;
+      try {
+        const el = document.getElementById('embeddedCatalogData');
+        if (el && el.textContent.trim() !== 'null') {
+          embedded = JSON.parse(el.textContent);
+        }
+      } catch (e) {
+        console.warn('Falha ao ler dados embutidos:', e);
+      }
+
+      try {
+        const sb = localStorage.getItem(STORAGE_KEY_BOOKS);
+        const ss = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        books = sb ? JSON.parse(sb) : (embedded?.books || [...DEFAULT_BOOKS]);
+        settings = ss ? { ...DEFAULT_SETTINGS, ...JSON.parse(ss) } : { ...DEFAULT_SETTINGS, ...(embedded?.settings || {}) };
+      } catch (e) {
+        books = embedded?.books || [...DEFAULT_BOOKS];
+        settings = { ...DEFAULT_SETTINGS, ...(embedded?.settings || {}) };
+      }
+
+      window.books = books;
+      window.settings = settings;
+      applyAdminLockUI();
+      renderAll();
+    }
+
+    function persistData() {
+      window.books = books;
+      window.settings = settings;
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function persistSettings() {
+      window.settings = settings;
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {}
+      if (window.cloudSync && typeof window.cloudSync.saveSettings === 'function') {
+        window.cloudSync.saveSettings(settings);
+      }
+    }
+
+    function persistBook(book) {
+      window.books = books;
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+      } catch (e) {}
+      if (window.cloudSync && typeof window.cloudSync.saveBook === 'function') {
+        window.cloudSync.saveBook(book);
+      }
+    }
+
+    function removeBookFromStorage(bookId) {
+      window.books = books;
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+      } catch (e) {}
+      if (window.cloudSync && typeof window.cloudSync.deleteBook === 'function') {
+        window.cloudSync.deleteBook(bookId);
+      }
+    }
+
+    function renderStars(count) {
+      const n = Math.max(0, Math.min(5, parseInt(count, 10) || 5));
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += i <= n
+          ? '<i class="fa-solid fa-star text-editorial-gold"></i>'
+          : '<i class="fa-regular fa-star text-cream-300"></i>';
+      }
+      return html;
+    }
+
+    function getConditionBadgeClasses(condition) {
+      switch (condition) {
+        case 'Novo / Lacrado': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'Excelente': return 'bg-sky-100 text-sky-800 border-sky-200';
+        case 'Bom': return 'bg-amber-100 text-amber-800 border-amber-200';
+        default: return 'bg-orange-100 text-orange-900 border-orange-200';
+      }
+    }
+
+    function renderAll() {
+      books = Array.isArray(window.books) ? window.books : books;
+      settings = window.settings ? { ...DEFAULT_SETTINGS, ...window.settings } : settings;
+
+      const title = settings.storeTitle || DEFAULT_SETTINGS.storeTitle;
+      const bio = settings.storeBio || DEFAULT_SETTINGS.storeBio;
+      document.getElementById('storeTitleDisplay').textContent = title;
+      document.getElementById('storeBioDisplay').textContent = bio;
+      document.getElementById('footerStoreName').textContent = title;
+      document.title = title + ' • Catálogo Editorial';
+
+      const cfgTitle = document.getElementById('configStoreTitle');
+      const cfgBio = document.getElementById('configStoreBio');
+      const cfgWa = document.getElementById('configWhatsapp');
+      if (cfgTitle) cfgTitle.value = title;
+      if (cfgBio) cfgBio.value = bio;
+      if (cfgWa) cfgWa.value = settings.whatsapp || '';
+
+      const badge = document.getElementById('adminBookCountBadge');
+      if (badge) badge.textContent = books.length;
+
+      renderVitrine();
+      renderAdminList();
+    }
+
+    function openWhatsAppForBook(bookId) {
+      const b = books.find(x => x.id === bookId);
+      if (!b) return;
+      const pubText = b.publisher ? ` - Editora: ${b.publisher}` : '';
+      const condText = b.condition ? ` - Estado: ${b.condition}` : '';
+      const notesText = b.conditionNotes ? ` (${b.conditionNotes})` : '';
+      const msg = encodeURIComponent(`Olá! Tenho interesse no livro "${b.title}" (${b.author}${pubText}) por ${formatBRL(b.price)}${condText}${notesText}. Ainda está disponível?`);
+      const phone = (settings.whatsapp || '').replace(/\D/g, '');
+      const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://api.whatsapp.com/send?text=${msg}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderVitrine() {
+      const container = document.getElementById('vitrineBooksContainer');
+      const emptyState = document.getElementById('emptyVitrineState');
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const cond = document.getElementById('conditionFilter').value;
+      const st = document.getElementById('statusFilter').value;
+
+      const filtered = books.filter(b => {
+        const bookCat = b.category || 'Vestibular / Clássicos';
+        const matchQ = (b.title || '').toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q) || (b.publisher || '').toLowerCase().includes(q) || (b.description || '').toLowerCase().includes(q) || bookCat.toLowerCase().includes(q) || (b.conditionNotes || '').toLowerCase().includes(q);
+        const matchCat = cat === 'all' || bookCat === cat;
+        const matchC = cond === 'all' || (b.condition || 'Bom') === cond;
+        const matchS = st === 'all' || b.status === st;
+        return matchQ && matchCat && matchC && matchS;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (layoutMode === 'list') {
+        container.className = 'space-y-10';
+        container.innerHTML = filtered.map(b => {
+          const isSold = b.status === 'sold';
+          const condition = b.condition || 'Bom';
+          const category = b.category || 'Vestibular / Clássicos';
+          const cover = b.coverImage
+            ? `<img src="${escapeHTML(b.coverImage)}" alt="${escapeHTML(b.title)}" class="w-full h-full object-cover" />`
+            : generateBookCoverSVG(b);
+          return `
+            <article class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8 ${isSold ? 'opacity-75' : ''}">
+              <div class="relative w-40 sm:w-44 h-56 sm:h-60 shrink-0 rounded-2xl overflow-hidden bg-cream-200 book-cover-shadow">
+                ${cover}
+                ${isSold ? `<span class="absolute top-3 left-3 px-2.5 py-1 bg-red-800/95 text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow">Vendido</span>` : ''}
+              </div>
+              <div class="flex-1 w-full text-center sm:text-left">
+                <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4">
+                  <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-editorial-dark leading-snug">${escapeHTML(b.title)}</h2>
+                    <p class="text-xs text-editorial-light mt-0.5">${escapeHTML(b.author)}${b.publisher ? ` • Ed. ${escapeHTML(b.publisher)}` : ''}</p>
+                  </div>
+                  <div class="font-serif font-bold text-2xl text-editorial-dark shrink-0">${formatBRL(b.price)}</div>
+                </div>
+                <p class="mt-3 text-sm sm:text-[15px] text-editorial-medium leading-relaxed font-merriweather font-normal">${escapeHTML(b.description)}</p>
+                <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cream-200 text-editorial-dark border border-cream-300">${escapeHTML(category)}</span>
+                  ${b.publisher ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-editorial-coffee border border-cream-300"><i class="fa-solid fa-building-columns mr-1 text-editorial-light"></i>Ed. ${escapeHTML(b.publisher)}</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getConditionBadgeClasses(condition)}">${escapeHTML(condition)}</span>
+                  ${b.conditionNotes ? `<span class="text-xs text-editorial-light italic">${escapeHTML(b.conditionNotes)}</span>` : ''}
+                </div>
+                <div class="w-full h-[1px] bg-editorial-line/70 my-4"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-1 text-base mx-auto sm:mx-0">${renderStars(b.rating)}</div>
+                  <div class="mx-auto sm:mx-0">
+                    ${isSold
+                      ? `<span class="px-4 py-2 rounded-xl bg-cream-200 text-editorial-light text-xs font-semibold">Vendido</span>`
+                      : `<button type="button" onclick="openWhatsAppForBook('${escapeHTML(b.id)}')" class="px-4 py-2.5 rounded-xl bg-editorial-dark hover:bg-editorial-accent text-cream-100 text-xs sm:text-sm font-semibold transition shadow-sm inline-flex items-center gap-2 cursor-pointer">
+                          <i class="fa-brands fa-whatsapp"></i> Tenho Interesse
+                        </button>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 gap-6';
+        container.innerHTML = filtered.map(b => {
+          const isSold = b.status === 'sold';
+          const condition = b.condition || 'Bom';
+          const category = b.category || 'Vestibular / Clássicos';
+          const cover = b.coverImage
+            ? `<img src="${escapeHTML(b.coverImage)}" alt="${escapeHTML(b.title)}" class="w-full h-full object-cover" />`
+            : generateBookCoverSVG(b);
+          return `
+            <article class="bg-cream-50 border border-cream-300 rounded-3xl p-5 flex flex-col justify-between shadow-sm ${isSold ? 'opacity-75' : ''}">
+              <div class="flex gap-4">
+                <div class="relative w-28 h-40 shrink-0 rounded-xl overflow-hidden bg-cream-200 book-cover-shadow">
+                  ${cover}
+                  ${isSold ? `<span class="absolute top-2 left-2 px-2 py-0.5 bg-red-800 text-white text-[9px] font-bold uppercase rounded-full">Vendido</span>` : ''}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-serif text-lg font-bold text-editorial-dark leading-tight">${escapeHTML(b.title)}</h3>
+                  <p class="text-xs text-editorial-light mt-0.5">${escapeHTML(b.author)}${b.publisher ? ` • Ed. ${escapeHTML(b.publisher)}` : ''}</p>
+                  <p class="font-serif font-bold text-xl text-editorial-dark mt-2">${formatBRL(b.price)}</p>
+                  <div class="flex items-center gap-0.5 text-xs mt-1.5">${renderStars(b.rating)}</div>
+                </div>
+              </div>
+              <p class="text-xs text-editorial-medium mt-3 line-clamp-3 leading-relaxed">${escapeHTML(b.description)}</p>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cream-200 text-editorial-dark border border-cream-300">${escapeHTML(category)}</span>
+                ${b.publisher ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-editorial-coffee border border-cream-300"><i class="fa-solid fa-building-columns mr-1 text-editorial-light"></i>Ed. ${escapeHTML(b.publisher)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getConditionBadgeClasses(condition)}">${escapeHTML(condition)}</span>
+              </div>
+              <div class="mt-4 pt-3 border-t border-cream-300 flex justify-end">
+                ${isSold
+                  ? `<span class="text-xs font-semibold text-editorial-light">Vendido</span>`
+                  : `<button type="button" onclick="openWhatsAppForBook('${escapeHTML(b.id)}')" class="px-4 py-2 rounded-xl bg-editorial-dark hover:bg-editorial-accent text-cream-100 text-xs font-semibold transition inline-flex items-center gap-1.5 cursor-pointer">
+                      <i class="fa-brands fa-whatsapp"></i> Tenho Interesse
+                    </button>`
+                }
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAdminList() {
+      const container = document.getElementById('adminBooksList');
+      const avail = books.filter(b => b.status === 'available').length;
+      document.getElementById('adminSummaryText').textContent = `${books.length} livro(s) • ${avail} disponível(is)`;
+
+      if (books.length === 0) {
+        container.innerHTML = '<p class="py-6 text-center text-sm text-editorial-medium">Nenhum livro cadastrado.</p>';
+        return;
+      }
+
+      container.innerHTML = books.map(b => {
+        const isSold = b.status === 'sold';
+        const condition = b.condition || 'Bom';
+        const category = b.category || 'Vestibular / Clássicos';
+        const thumb = b.coverImage
+          ? `<img src="${escapeHTML(b.coverImage)}" alt="" class="w-full h-full object-cover" />`
+          : generateBookCoverSVG(b);
+        return `
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-16 rounded-lg overflow-hidden bg-cream-200 border border-cream-300 shrink-0">${thumb}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="font-serif font-bold text-editorial-dark truncate">${escapeHTML(b.title)}</h4>
+                  <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full ${isSold ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">${isSold ? 'Vendido' : 'Disponível'}</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cream-200 text-editorial-dark border border-cream-300">${escapeHTML(category)}</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${getConditionBadgeClasses(condition)}">${escapeHTML(condition)}</span>
+                </div>
+                <p class="text-xs text-editorial-light truncate">${escapeHTML(b.author)}${b.publisher ? ` • Ed. ${escapeHTML(b.publisher)}` : ''} • <strong class="text-editorial-coffee">${formatBRL(b.price)}</strong></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="toggleBookStatus('${escapeHTML(b.id)}')" class="px-3 py-1.5 rounded-xl bg-cream-100 border border-cream-300 hover:bg-cream-200 text-editorial-coffee text-xs font-semibold cursor-pointer">
+                ${isSold ? 'Reativar' : 'Marcar Vendido'}
+              </button>
+              <button type="button" onclick="startEditBook('${escapeHTML(b.id)}')" class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-editorial-coffee text-xs font-semibold cursor-pointer inline-flex items-center gap-1" title="Editar">
+                <i class="fa-solid fa-pen"></i> Editar
+              </button>
+              <button type="button" onclick="confirmDeleteBook('${escapeHTML(b.id)}')" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs cursor-pointer" title="Excluir">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setLayoutMode(mode) {
+      layoutMode = mode;
+      const bList = document.getElementById('btnLayoutList');
+      const bGrid = document.getElementById('btnLayoutGrid');
+      if (mode === 'list') {
+        bList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-editorial-dark text-cream-100 transition cursor-pointer';
+        bGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-editorial-coffee hover:bg-cream-300/60 transition cursor-pointer';
+      } else {
+        bGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-editorial-dark text-cream-100 transition cursor-pointer';
+        bList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-editorial-coffee hover:bg-cream-300/60 transition cursor-pointer';
+      }
+      renderVitrine();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = 'all';
+      document.getElementById('conditionFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'all';
+      renderVitrine();
+    }
+
+    function handleAdminAccessClick() {
+      if (isAdminUnlocked) {
+        switchTab('admin');
+        return;
+      }
+      document.getElementById('adminLoginError').classList.add('hidden');
+      document.getElementById('adminSetupError').classList.add('hidden');
+      document.getElementById('adminLoginPinInput').value = '';
+      document.getElementById('adminSetupPin1').value = '';
+      document.getElementById('adminSetupPin2').value = '';
+
+      if (!settings.adminPinHash) {
+        document.getElementById('authModalTitle').textContent = 'Criar Senha da Loja';
+        document.getElementById('authModalSubtitle').textContent = 'Proteja sua área de edição';
+        document.getElementById('adminLoginForm').classList.add('hidden');
+        document.getElementById('adminSetupForm').classList.remove('hidden');
+      } else {
+        document.getElementById('authModalTitle').textContent = 'Área da Vendedora';
+        document.getElementById('authModalSubtitle').textContent = 'Digite sua senha para editar';
+        document.getElementById('adminSetupForm').classList.add('hidden');
+        document.getElementById('adminLoginForm').classList.remove('hidden');
+      }
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('adminAuthModal').classList.add('hidden');
+    }
+
+    function submitAdminSetup(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('adminSetupPin1').value.trim();
+      const p2 = document.getElementById('adminSetupPin2').value.trim();
+      if (p1.length < 4 || p1 !== p2) {
+        document.getElementById('adminSetupError').classList.remove('hidden');
+        return;
+      }
+      settings.adminPinHash = hashPin(p1);
+      persistSettings();
+      isAdminUnlocked = true;
+      closeAdminAuthModal();
+      applyAdminLockUI();
+      switchTab('admin');
+      showToast('Senha criada e salva!');
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const p = document.getElementById('adminLoginPinInput').value.trim();
+      if (hashPin(p) === settings.adminPinHash) {
+        isAdminUnlocked = true;
+        closeAdminAuthModal();
+        applyAdminLockUI();
+        switchTab('admin');
+        showToast('Edição desbloqueada!');
+      } else {
+        document.getElementById('adminLoginError').classList.remove('hidden');
+      }
+    }
+
+    function lockAdminMode() {
+      isAdminUnlocked = false;
+      applyAdminLockUI();
+      switchTab('vitrine');
+      showToast('Edição trancada com segurança.');
+    }
+
+    function applyAdminLockUI() {
+      const nav = document.getElementById('mainTabsNav');
+      const banner = document.getElementById('adminUnlockedBanner');
+      const btnText = document.getElementById('headerAdminTriggerText');
+      const btnIcon = document.getElementById('headerLockIcon');
+      if (isAdminUnlocked) {
+        nav.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        btnText.textContent = 'Painel Aberto';
+        btnIcon.className = 'fa-solid fa-lock-open text-emerald-700';
+      } else {
+        nav.classList.add('hidden');
+        banner.classList.add('hidden');
+        btnText.textContent = 'Área da Vendedora';
+        btnIcon.className = 'fa-solid fa-lock text-editorial-dark';
+      }
+    }
+
+    function switchTab(tab) {
+      if ((tab === 'admin' || tab === 'share') && !isAdminUnlocked) {
+        handleAdminAccessClick();
+        return;
+      }
+      ['vitrine', 'admin', 'share'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === tab
+          ? 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-editorial-dark text-cream-100 shadow-sm cursor-pointer'
+          : 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-editorial-coffee hover:bg-cream-300/60 cursor-pointer';
+      });
+    }
+
+    function setFormRating(val) {
+      document.getElementById('bookRating').value = val;
+      document.getElementById('ratingLabel').textContent = val === 1 ? '1 estrela' : val + ' estrelas';
+      document.querySelectorAll('#starRatingSelector .star-select').forEach((btn, i) => {
+        btn.className = i < val ? 'star-select text-xl text-editorial-gold cursor-pointer' : 'star-select text-xl text-cream-300 cursor-pointer';
+      });
+    }
+
+    function handleCoverFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 240;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedCoverDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('bookCoverUrl').value = '';
+          showCoverPreview(uploadedCoverDataUrl);
+          showToast('Foto da capa comprimida e carregada!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateCoverPreviewFromUrl() {
+      const url = document.getElementById('bookCoverUrl').value.trim();
+      uploadedCoverDataUrl = '';
+      if (url) showCoverPreview(url);
+      else hideCoverPreview();
+    }
+
+    function showCoverPreview(src) {
+      const img = document.getElementById('coverPreviewImg');
+      img.src = src;
+      img.classList.remove('hidden');
+      document.getElementById('coverPreviewPlaceholder').classList.add('hidden');
+    }
+
+    function hideCoverPreview() {
+      const img = document.getElementById('coverPreviewImg');
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById('coverPreviewPlaceholder').classList.remove('hidden');
+    }
+
+    function clearCoverImage() {
+      uploadedCoverDataUrl = '';
+      document.getElementById('bookCoverUrl').value = '';
+      document.getElementById('coverFileInput').value = '';
+      hideCoverPreview();
+    }
+
+    function handleSaveBook(e) {
+      e.preventDefault();
+      const id = document.getElementById('editBookId').value;
+      const data = {
+        title: document.getElementById('bookTitle').value.trim(),
+        author: document.getElementById('bookAuthor').value.trim(),
+        publisher: document.getElementById('bookPublisher').value.trim(),
+        price: parseFloat(document.getElementById('bookPrice').value) || 0,
+        category: document.getElementById('bookCategory').value,
+        condition: document.getElementById('bookCondition').value,
+        conditionNotes: document.getElementById('bookConditionNotes').value.trim(),
+        status: document.getElementById('bookStatus').value,
+        rating: parseInt(document.getElementById('bookRating').value, 10) || 5,
+        description: document.getElementById('bookDescription').value.trim(),
+        coverImage: uploadedCoverDataUrl || document.getElementById('bookCoverUrl').value.trim() || ''
+      };
+
+      let savedBook = null;
+      if (id) {
+        const idx = books.findIndex(b => b.id === id);
+        if (idx !== -1) {
+          books[idx] = { ...books[idx], ...data };
+          savedBook = books[idx];
+        }
+        showToast('Alterações salvas com sucesso!');
+      } else {
+        savedBook = { id: 'book-' + Date.now(), coverStyle: 'auto', createdAt: Date.now(), ...data };
+        books.unshift(savedBook);
+        showToast('Livro adicionado!');
+      }
+
+      if (savedBook) {
+        persistBook(savedBook);
+        if (window.cloudSync && typeof window.cloudSync.saveSnapshot === 'function') {
+          window.cloudSync.saveSnapshot(id ? `Editou: ${savedBook.title}` : `Adicionou: ${savedBook.title}`);
+        }
+      }
+      resetBookForm();
+      renderAll();
+    }
+
+    function startEditBook(id) {
+      const b = books.find(x => x.id === id);
+      if (!b) return;
+      switchTab('admin');
+      document.getElementById('editBookId').value = b.id;
+      document.getElementById('bookTitle').value = b.title;
+      document.getElementById('bookAuthor').value = b.author;
+      document.getElementById('bookPublisher').value = b.publisher || '';
+      document.getElementById('bookPrice').value = b.price;
+      document.getElementById('bookCategory').value = b.category || 'Vestibular / Clássicos';
+      document.getElementById('bookCondition').value = b.condition || 'Bom';
+      document.getElementById('bookConditionNotes').value = b.conditionNotes || '';
+      document.getElementById('bookStatus').value = b.status;
+      document.getElementById('bookDescription').value = b.description;
+      setFormRating(b.rating);
+      if (b.coverImage) {
+        if (b.coverImage.startsWith('data:')) {
+          uploadedCoverDataUrl = b.coverImage;
+          document.getElementById('bookCoverUrl').value = '';
+        } else {
+          uploadedCoverDataUrl = '';
+          document.getElementById('bookCoverUrl').value = b.coverImage;
+        }
+        showCoverPreview(b.coverImage);
+      } else {
+        clearCoverImage();
+      }
+      document.getElementById('formHeading').textContent = 'Editando: ' + b.title;
+      document.getElementById('saveBookBtn').innerHTML = '<i class="fa-solid fa-check"></i><span>Salvar alterações</span>';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetBookForm() {
+      document.getElementById('bookForm').reset();
+      document.getElementById('editBookId').value = '';
+      document.getElementById('bookPublisher').value = '';
+      document.getElementById('bookCategory').value = 'Vestibular / Clássicos';
+      document.getElementById('bookCondition').value = 'Excelente';
+      document.getElementById('bookConditionNotes').value = '';
+      setFormRating(5);
+      clearCoverImage();
+      document.getElementById('formHeading').textContent = 'Adicionar Novo Livro';
+      document.getElementById('saveBookBtn').innerHTML = '<i class="fa-solid fa-check"></i><span>Salvar Livro no Catálogo</span>';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function toggleBookStatus(id) {
+      const b = books.find(x => x.id === id);
+      if (!b) return;
+      b.status = b.status === 'sold' ? 'available' : 'sold';
+      persistBook(b);
+      renderAll();
+      showToast(b.status === 'sold' ? 'Marcado como vendido.' : 'Livro disponível novamente!');
+    }
+
+    function confirmDeleteBook(id) {
+      const b = books.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('confirmDialogTitle').textContent = 'Excluir Livro';
+      document.getElementById('confirmDialogText').textContent = `Deseja excluir "${b.title}" do catálogo?`;
+      pendingConfirmCallback = () => {
+        books = books.filter(x => x.id !== id);
+        removeBookFromStorage(id);
+        if (window.cloudSync && typeof window.cloudSync.saveSnapshot === 'function') {
+          window.cloudSync.saveSnapshot(`Excluiu: ${b.title}`);
+        }
+        renderAll();
+        showToast('Livro removido.');
+      };
+      document.getElementById('confirmDialogModal').classList.remove('hidden');
+    }
+
+    function openConfirmDialog(title, text, callback) {
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogText').textContent = text;
+      pendingConfirmCallback = callback;
+      document.getElementById('confirmDialogModal').classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      document.getElementById('confirmDialogModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirmDialogActionBtn').addEventListener('click', () => {
+      if (pendingConfirmCallback) pendingConfirmCallback();
+      closeConfirmDialog();
+    });
+
+    function saveStoreSettings() {
+      settings.storeTitle = document.getElementById('configStoreTitle').value.trim() || DEFAULT_SETTINGS.storeTitle;
+      settings.storeBio = document.getElementById('configStoreBio').value.trim() || DEFAULT_SETTINGS.storeBio;
+      settings.whatsapp = document.getElementById('configWhatsapp').value.replace(/\D/g, '');
+      const newPin = document.getElementById('configNewAdminPin').value.trim();
+      if (newPin) {
+        if (newPin.length < 4) {
+          showToast('A nova senha deve ter no mínimo 4 caracteres.', 'error');
+          return;
+        }
+        settings.adminPinHash = hashPin(newPin);
+        document.getElementById('configNewAdminPin').value = '';
+      }
+      persistSettings();
+      if (window.cloudSync && typeof window.cloudSync.saveSnapshot === 'function') {
+        window.cloudSync.saveSnapshot('Alterou configurações da loja');
+      }
+      renderAll();
+      showToast('Configurações salvas!');
+    }
+
+    function downloadStandaloneHTML() {
+      const payload = JSON.stringify({ settings, books });
+      let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      htmlDoc = htmlDoc.replace(
+        /<script id="embeddedCatalogData" type="application\/json">[\s\S]*?<\/script>/,
+        `<script id="embeddedCatalogData" type="application/json">${payload}<\/script>`
+      );
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'brecho-literario.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo brecho-literario.html baixado!');
+    }
+
+    function buildShareableLink() {
+      const jsonStr = JSON.stringify({ settings, books });
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      const base = window.location.href.split('#')[0];
+      const url = base + '#data=' + b64;
+      document.getElementById('linkSizeWarning').classList.toggle('hidden', url.length < 6000);
+      return url;
+    }
+
+    function generateAndCopyShareLink() {
+      const url = buildShareableLink();
+      const input = document.getElementById('shareableLinkOutput');
+      input.value = url;
+      input.select();
+      input.setSelectionRange(0, 999999);
+      document.execCommand('copy');
+      showToast('Link copiado!');
+    }
+
+    function shareLinkOnWhatsapp() {
+      const url = buildShareableLink();
+      document.getElementById('shareableLinkOutput').value = url;
+      const msg = encodeURIComponent(`Confira os livros disponíveis em "${settings.storeTitle}":\n${url}`);
+      window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastIcon').className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-red-400'
+        : 'fa-solid fa-circle-check text-editorial-gold';
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    window.renderAll = renderAll;
+    window.showToast = showToast;
+    window.openConfirmDialog = openConfirmDialog;
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+  <!-- CONEXÃO COM O FIREBASE (livraria-5b3ba) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4kw_b6KIzQsAE1Y6XKMc3i1EHvBqC1Mc",
+      authDomain: "livraria-5b3ba.firebaseapp.com",
+      projectId: "livraria-5b3ba",
+      storageBucket: "livraria-5b3ba.firebasestorage.app",
+      messagingSenderId: "198234462232",
+      appId: "1:198234462232:web:e035acf98290deb47ccb6d"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const booksCol = collection(db, "brecho_livros");
+      const historyCol = collection(db, "brecho_historico");
+      const settingsRef = doc(db, "brecho", "config");
+      const legacyCatalogRef = doc(db, "brecho", "catalogo");
+      let latestHistory = [];
+
+      function renderBackupHistory() {
+        const el = document.getElementById("backupHistoryList");
+        if (!el) return;
+        if (latestHistory.length === 0) {
+          el.innerHTML = '<p class="py-4 text-center text-editorial-light">Nenhum ponto salvo ainda. Clique em "Salvar Ponto Agora" ou edite um livro.</p>';
+          return;
+        }
+        el.innerHTML = latestHistory.map(h => {
+          const dt = new Date(h.savedAt || Date.now());
+          const dataStr = dt.toLocaleDateString('pt-BR');
+          const horaStr = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          const qtd = Array.isArray(h.books) ? h.books.length : 0;
+          return `
+            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-semibold text-editorial-coffee">${dataStr} às ${horaStr}</p>
+                <p class="text-[11px] text-editorial-light">${h.label || 'Salvamento automático'} • ${qtd} livro(s)</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="restoreBackupById('${h.id}')"
+                  class="px-3.5 py-1.5 rounded-xl bg-cream-200 hover:bg-editorial-dark hover:text-cream-100 text-editorial-coffee text-xs font-semibold transition cursor-pointer">
+                  Restaurar
+                </button>
+                <button
+                  type="button"
+                  onclick="confirmDeleteBackup('${h.id}')"
+                  title="Apagar este salvamento"
+                  class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs transition cursor-pointer">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.createManualBackup = function () {
+        if (window.cloudSync && typeof window.cloudSync.saveSnapshot === 'function') {
+          window.cloudSync.saveSnapshot('Ponto manual salvo');
+          if (typeof window.showToast === 'function') window.showToast('Ponto de restauração salvo!');
+        }
+      };
+
+      window.confirmDeleteBackup = function (backupId) {
+        const item = latestHistory.find(x => x.id === backupId);
+        const dt = item ? new Date(item.savedAt || Date.now()) : null;
+        const label = dt ? `${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'este salvamento';
+        window.openConfirmDialog(
+          'Apagar Salvamento',
+          `Deseja apagar o backup de ${label}?`,
+          async () => {
+            try {
+              await deleteDoc(doc(historyCol, backupId));
+              if (typeof window.showToast === 'function') window.showToast('Salvamento apagado.');
+            } catch (err) {
+              console.warn('Erro ao apagar salvamento:', err);
+              if (typeof window.showToast === 'function') window.showToast('Erro ao apagar salvamento.', 'error');
+            }
+          }
+        );
+      };
+
+      window.confirmClearAllBackups = function () {
+        if (latestHistory.length === 0) {
+          if (typeof window.showToast === 'function') window.showToast('Não há salvamentos para limpar.');
+          return;
+        }
+        window.openConfirmDialog(
+          'Limpar Histórico',
+          `Deseja apagar todos os ${latestHistory.length} salvamento(s) antigo(s) do histórico? Seus livros atuais não serão alterados.`,
+          async () => {
+            try {
+              const deletes = latestHistory.map(h => deleteDoc(doc(historyCol, h.id)));
+              await Promise.all(deletes);
+              if (typeof window.showToast === 'function') window.showToast('Histórico limpo com sucesso!');
+            } catch (err) {
+              console.warn('Erro ao limpar histórico:', err);
+              if (typeof window.showToast === 'function') window.showToast('Erro ao limpar histórico.', 'error');
+            }
+          }
+        );
+      };
+
+      window.restoreBackupById = async function (backupId) {
+        const item = latestHistory.find(x => x.id === backupId);
+        if (!item || !Array.isArray(item.books)) return;
+        window.books = item.books;
+        item.books.forEach(b => window.cloudSync.saveBook(b));
+        if (item.settings) {
+          window.settings = { ...(window.DEFAULT_SETTINGS || {}), ...item.settings };
+          window.cloudSync.saveSettings(window.settings);
+        }
+        try {
+          localStorage.setItem("lv_editorial_books_v7", JSON.stringify(window.books));
+          localStorage.setItem("lv_editorial_settings_v7", JSON.stringify(window.settings));
+        } catch (e) {}
+        if (typeof window.renderAll === "function") window.renderAll();
+        if (typeof window.showToast === "function") window.showToast("Versão restaurada com sucesso!");
+      };
+
+      window.cloudSync = {
+        saveBook: async function (book) {
+          if (!book || !book.id) return;
+          try {
+            await setDoc(doc(booksCol, book.id), {
+              ...JSON.parse(JSON.stringify(book)),
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.warn("Aviso ao salvar livro no Firebase:", err);
+            if (typeof window.showToast === "function") {
+              window.showToast("Erro ao salvar livro na nuvem.", "error");
+            }
+          }
+        },
+        deleteBook: async function (bookId) {
+          if (!bookId) return;
+          try {
+            await deleteDoc(doc(booksCol, bookId));
+          } catch (err) {
+            console.warn("Aviso ao excluir livro no Firebase:", err);
+            if (typeof window.showToast === "function") {
+              window.showToast("Erro ao excluir livro na nuvem.", "error");
+            }
+          }
+        },
+        saveSettings: async function (newSettings) {
+          if (!newSettings) return;
+          try {
+            await setDoc(settingsRef, {
+              ...JSON.parse(JSON.stringify(newSettings)),
+              updatedAt: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.warn("Aviso ao salvar configurações no Firebase:", err);
+            if (typeof window.showToast === "function") {
+              window.showToast("Erro ao salvar configurações na nuvem.", "error");
+            }
+          }
+        },
+        saveSnapshot: async function (label = 'Salvamento automático') {
+          try {
+            const now = Date.now();
+            const id = 'snap-' + now;
+            await setDoc(doc(historyCol, id), {
+              id,
+              savedAt: now,
+              label,
+              books: JSON.parse(JSON.stringify(window.books || [])),
+              settings: JSON.parse(JSON.stringify(window.settings || {}))
+            });
+          } catch (err) {
+            console.warn("Aviso ao salvar ponto no histórico:", err);
+          }
+        }
+      };
+
+      onSnapshot(historyCol, (snapshot) => {
+        const items = [];
+        snapshot.forEach(docSnap => items.push(docSnap.data()));
+        items.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        latestHistory = items.slice(0, 20);
+        renderBackupHistory();
+      }, (err) => {
+        console.warn("Histórico offline:", err);
+      });
+
+      onSnapshot(booksCol, async (snapshot) => {
+        if (snapshot.empty) {
+          try {
+            const legacySnap = await getDoc(legacyCatalogRef);
+            if (legacySnap.exists()) {
+              const legacyData = legacySnap.data();
+              if (Array.isArray(legacyData.books) && legacyData.books.length > 0) {
+                window.books = legacyData.books;
+                legacyData.books.forEach(b => window.cloudSync.saveBook(b));
+                if (typeof window.showToast === "function") {
+                  window.showToast("Livros e fotos recuperados da nuvem!");
+                }
+              }
+              if (legacyData.settings) {
+                window.settings = { ...(window.DEFAULT_SETTINGS || {}), ...legacyData.settings };
+                window.cloudSync.saveSettings(window.settings);
+              }
+              if (typeof window.renderAll === "function") window.renderAll();
+              return;
+            }
+          } catch (e) {
+            console.warn("Sem dados no formato antigo:", e);
+          }
+
+          if (Array.isArray(window.books) && window.books.length > 0) {
+            window.books.forEach(b => window.cloudSync.saveBook(b));
+          }
+          return;
+        }
+        const liveBooks = [];
+        snapshot.forEach(docSnap => liveBooks.push(docSnap.data()));
+        liveBooks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        window.books = liveBooks;
+        try { localStorage.setItem("lv_editorial_books_v7", JSON.stringify(liveBooks)); } catch (e) {}
+        if (typeof window.renderAll === "function") window.renderAll();
+      }, (err) => {
+        console.warn("Firebase offline ou regras pendentes:", err);
+      });
+
+      onSnapshot(settingsRef, (snapshot) => {
+        if (snapshot.exists()) {
+          window.settings = { ...(window.DEFAULT_SETTINGS || {}), ...snapshot.data() };
+          try { localStorage.setItem("lv_editorial_settings_v7", JSON.stringify(window.settings)); } catch (e) {}
+          if (typeof window.renderAll === "function") window.renderAll();
+        } else if (window.settings) {
+          window.cloudSync.saveSettings(window.settings);
+        }
+      }, (err) => {
+        console.warn("Firebase config offline:", err);
+      });
+    } catch (err) {
+      console.warn("Firebase não pôde ser iniciado:", err);
+    }
+  </script>
+</body>
+</html>
